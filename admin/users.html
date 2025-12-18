@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | MeetSpace Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .role-admin {
+            background-color: #ede9fe;
+            color: #6d28d9;
+        }
+        
+        .dark .role-admin {
+            background-color: #4c1d95;
+            color: #c4b5fd;
+        }
+        
+        .role-user {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+        
+        .dark .role-user {
+            background-color: #1e3a8a;
+            color: #93c5fd;
+        }
+        
+        .user-activity {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .user-active {
+            background-color: #10b981;
+        }
+        
+        .user-inactive {
+            background-color: #ef4444;
+        }
+        
+        .user-idle {
+            background-color: #f59e0b;
+        }
+        
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .tab-button.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .dark .tab-button.active {
+            background-color: #60a5fa;
+            color: #1f2937;
+        }
+        
+        .invite-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stats-card {
+            transition: all 0.3s;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo & Breadcrumb -->
+                <div class="flex items-center space-x-4">
+                    <a href="../index.html" class="flex items-center space-x-2">
+                        <i class="fas fa-video text-blue-600 dark:text-blue-400 text-xl"></i>
+                        <span class="text-xl font-bold text-gray-800 dark:text-white">MeetSpace</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-2 text-gray-400">
+                        <span>/</span>
+                        <a href="dashboard.html" class="hover:text-blue-600 dark:hover:text-blue-400">Admin</a>
+                        <span>/</span>
+                        <span class="text-gray-800 dark:text-gray-300">User Management</span>
+                    </div>
+                </div>
+                
+                <!-- Right Side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Invite User Button -->
+                    <button id="invite-user-btn" 
+                            class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition duration-300">
+                        <i class="fas fa-user-plus mr-2"></i> Invite User
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="user-menu-btn" class="flex items-center space-x-3 focus:outline-none">
+                            <img src="https://ui-avatars.com/api/?name=Jane+Smith&background=0ea5e9&color=fff" 
+                                 alt="Admin" class="w-10 h-10 rounded-full">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">User Management</h1>
+                    <p class="text-gray-600 dark:text-gray-300">Manage user accounts, permissions, and access levels</p>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 md:mt-0">
+                    <div class="stats-card bg-white dark:bg-gray-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-gray-800 dark:text-white">48</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Total Users</div>
+                    </div>
+                    <div class="stats-card bg-white dark:bg-gray-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">4</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Admins</div>
+                    </div>
+                    <div class="stats-card bg-white dark:bg-gray-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">42</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+                    </div>
+                    <div class="stats-card bg-white dark:bg-gray-800 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">2</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Inactive</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="mb-8">
+            <div class="flex space-x-2">
+                <button id="tab-all-users" class="tab-button active">All Users</button>
+                <button id="tab-admins" class="tab-button">Admins</button>
+                <button id="tab-active" class="tab-button">Active</button>
+                <button id="tab-inactive" class="tab-button">Inactive</button>
+                <button id="tab-pending" class="tab-button">Pending Invites</button>
+            </div>
+        </div>
+        
+        <!-- Search and Actions -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Search -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Search Users</label>
+                    <div class="relative">
+                        <input type="text" id="search-users" 
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                               placeholder="Search by name, email, or department">
+                        <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filter By</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="filter-department" 
+                                class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none">
+                            <option value="">All Departments</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="sales">Sales</option>
+                            <option value="hr">Human Resources</option>
+                            <option value="finance">Finance</option>
+                        </select>
+                        <select id="filter-activity" 
+                                class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none">
+                            <option value="">All Activity</option>
+                            <option value="active">Active Now</option>
+                            <option value="today">Active Today</option>
+                            <option value="week">Active This Week</option>
+                            <option value="month">Active This Month</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Actions</label>
+                    <div class="flex space-x-2">
+                        <button id="export-users-btn" 
+                                class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-4 py-2 rounded-lg transition duration-300">
+                            <i class="fas fa-download mr-2"></i> Export
+                        </button>
+                        <button id="bulk-actions-btn" 
+                                class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-4 py-2 rounded-lg transition duration-300">
+                            <i class="fas fa-cog mr-2"></i> Bulk Actions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Invite User Card -->
+        <div class="invite-card rounded-xl shadow-lg text-white p-6 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Invite New Users</h3>
+                    <p class="opacity-90">Send invitation emails to new team members to join MeetSpace</p>
+                </div>
+                <button id="open-invite-modal" 
+                        class="mt-4 md:mt-0 bg-white text-purple-600 hover:bg-gray-100 font-semibold px-6 py-3 rounded-lg transition duration-300">
+                    <i class="fas fa-envelope mr-2"></i> Send Invitation
+                </button>
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden mb-8">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">User</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Department</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Last Active</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Bookings</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <!-- User Row 1 (Admin) -->
+                        <tr>
+                            <td class="px-6 py-4">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Jane+Smith&background=0ea5e9&color=fff" 
+                                         alt="User" class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <div class="font-medium text-gray-800 dark:text-white">Jane Smith</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">jane@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="role-badge role-admin">
+                                    <i class="fas fa-user-shield mr-2"></i> Administrator
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <span class="user-activity user-active"></span>
+                                    <span class="text-sm text-gray-800 dark:text-white">Active Now</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Administration</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Just now</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Online</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">24</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 p-1">
+                                        <i class="fas fa-user-cog"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- User Row 2 (Regular User) -->
+                        <tr>
+                            <td class="px-6 py-4">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=4f46e5&color=fff" 
+                                         alt="User" class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <div class="font-medium text-gray-800 dark:text-white">John Doe</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">john@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="role-badge role-user">
+                                    <i class="fas fa-user mr-2"></i> User
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <span class="user-activity user-active"></span>
+                                    <span class="text-sm text-gray-800 dark:text-white">Active Now</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Engineering</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">5 minutes ago</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Online</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">18</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 p-1">
+                                        <i class="fas fa-user-cog"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- User Row 3 -->
+                        <tr>
+                            <td class="px-6 py-4">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Alex+Johnson&background=10b981&color=fff" 
+                                         alt="User" class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <div class="font-medium text-gray-800 dark:text-white">Alex Johnson</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">alex@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="role-badge role-user">
+                                    <i class="fas fa-user mr-2"></i> User
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <span class="user-activity user-idle"></span>
+                                    <span class="text-sm text-gray-800 dark:text-white">Idle</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Marketing</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">2 hours ago</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Last seen today</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">12</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 p-1">
+                                        <i class="fas fa-user-cog"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- User Row 4 -->
+                        <tr>
+                            <td class="px-6 py-4">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Sarah+Williams&background=8b5cf6&color=fff" 
+                                         alt="User" class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <div class="font-medium text-gray-800 dark:text-white">Sarah Williams</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">sarah@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="role-badge role-user">
+                                    <i class="fas fa-user mr-2"></i> User
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <span class="user-activity user-inactive"></span>
+                                    <span class="text-sm text-gray-800 dark:text-white">Inactive</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Sales</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">1 week ago</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Last seen Nov 8</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">6</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 p-1">
+                                        <i class="fas fa-user-cog"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- User Row 5 -->
+                        <tr>
+                            <td class="px-6 py-4">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Michael+Chen&background=f59e0b&color=fff" 
+                                         alt="User" class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <div class="font-medium text-gray-800 dark:text-white">Michael Chen</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">michael@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="role-badge role-admin">
+                                    <i class="fas fa-user-shield mr-2"></i> Administrator
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <span class="user-activity user-active"></span>
+                                    <span class="text-sm text-gray-800 dark:text-white">Active Now</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Engineering</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">Just now</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">Online</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-800 dark:text-white">32</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 p-1">
+                                        <i class="fas fa-user-cog"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="flex justify-between items-center">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                Showing 1 to 5 of 48 users
+            </div>
+            <nav class="flex items-center space-x-2">
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-600 text-white">1</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">2</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">3</button>
+                <span class="px-2 text-gray-500">...</span>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">10</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Invite User Modal -->
+    <div id="invite-modal" class="modal-overlay hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl modal-content mx-4">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Invite New Users</h2>
+                    <button onclick="hideInviteModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <form id="invite-form">
+                    <!-- Email Input -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Email Addresses <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="invite-emails" rows="3" required 
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                                  placeholder="Enter email addresses separated by commas or line breaks"></textarea>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            You can invite multiple users by entering their email addresses separated by commas.
+                        </p>
+                    </div>
+                    
+                    <!-- Role Selection -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            User Role <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="flex items-center p-4 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-blue-500">
+                                <input type="radio" name="invite-role" value="user" checked 
+                                       class="mr-3 text-blue-600 focus:ring-blue-500">
+                                <div>
+                                    <div class="font-medium text-gray-800 dark:text-white">Regular User</div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">Can book rooms and view own bookings</div>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-purple-500">
+                                <input type="radio" name="invite-role" value="admin" 
+                                       class="mr-3 text-purple-600 focus:ring-purple-500">
+                                <div>
+                                    <div class="font-medium text-gray-800 dark:text-white">Administrator</div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">Full access to all admin features</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Department -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Department
+                        </label>
+                        <select id="invite-department" 
+                                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none">
+                            <option value="">Select Department</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="sales">Sales</option>
+                            <option value="hr">Human Resources</option>
+                            <option value="finance">Finance</option>
+                            <option value="operations">Operations</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Custom Message -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Custom Invitation Message
+                        </label>
+                        <textarea id="invite-message" rows="4" 
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+                                  placeholder="Add a personal message to your invitation...">You have been invited to join our MeetSpace platform for booking meeting rooms. Please click the link below to create your account and get started!</textarea>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" onclick="hideInviteModal()" 
+                                class="px-8 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition duration-300">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                class="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-semibold transition duration-300">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Invitations
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3"></div>
+    
+    <!-- Scripts -->
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/app.js"></script>
+    
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize app
+            if (typeof initApp === 'function') {
+                initApp();
+            }
+            
+            // Initialize admin users page
+            if (typeof initAdminUsersPage === 'function') {
+                initAdminUsersPage();
+            }
+            
+            // Setup event listeners
+            setupUserListeners();
+        });
+        
+        // Setup user listeners
+        function setupUserListeners() {
+            // Tabs
+            const tabs = ['all-users', 'admins', 'active', 'inactive', 'pending'];
+            tabs.forEach(tab => {
+                const tabBtn = document.getElementById(`tab-${tab}`);
+                if (tabBtn) {
+                    tabBtn.addEventListener('click', function() {
+                        // Update active tab
+                        tabs.forEach(t => {
+                            const btn = document.getElementById(`tab-${t}`);
+                            if (btn) {
+                                btn.classList.remove('active');
+                            }
+                        });
+                        this.classList.add('active');
+                        
+                        // Filter users based on tab
+                        filterUsersByTab(tab);
+                    });
+                }
+            });
+            
+            // Search input
+            const searchInput = document.getElementById('search-users');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce(filterUsers, 300));
+            }
+            
+            // Filter selects
+            const departmentFilter = document.getElementById('filter-department');
+            const activityFilter = document.getElementById('filter-activity');
+            
+            if (departmentFilter) {
+                departmentFilter.addEventListener('change', filterUsers);
+            }
+            
+            if (activityFilter) {
+                activityFilter.addEventListener('change', filterUsers);
+            }
+            
+            // Invite user buttons
+            const inviteUserBtn = document.getElementById('invite-user-btn');
+            const openInviteModalBtn = document.getElementById('open-invite-modal');
+            
+            if (inviteUserBtn) {
+                inviteUserBtn.addEventListener('click', showInviteModal);
+            }
+            
+            if (openInviteModalBtn) {
+                openInviteModalBtn.addEventListener('click', showInviteModal);
+            }
+            
+            // Invite form submission
+            const inviteForm = document.getElementById('invite-form');
+            if (inviteForm) {
+                inviteForm.addEventListener('submit', handleInviteFormSubmit);
+            }
+            
+            // Action buttons in table
+            document.querySelectorAll('button.text-blue-600, button.text-blue-400').forEach(btn => {
+                if (btn.querySelector('.fa-edit')) {
+                    btn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const userName = row.querySelector('.font-medium').textContent;
+                        showToast(`Editing user: ${userName}`, 'info');
+                    });
+                }
+            });
+            
+            document.querySelectorAll('button.text-purple-600, button.text-purple-400').forEach(btn => {
+                if (btn.querySelector('.fa-user-cog')) {
+                    btn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const userName = row.querySelector('.font-medium').textContent;
+                        const roleBadge = row.querySelector('.role-badge');
+                        
+                        if (roleBadge.textContent.includes('Administrator')) {
+                            roleBadge.className = 'role-badge role-user';
+                            roleBadge.innerHTML = '<i class="fas fa-user mr-2"></i> User';
+                            showToast(`${userName} role changed to User`, 'success');
+                        } else {
+                            roleBadge.className = 'role-badge role-admin';
+                            roleBadge.innerHTML = '<i class="fas fa-user-shield mr-2"></i> Administrator';
+                            showToast(`${userName} role changed to Administrator`, 'success');
+                        }
+                    });
+                }
+            });
+            
+            document.querySelectorAll('button.text-red-600, button.text-red-400').forEach(btn => {
+                if (btn.querySelector('.fa-trash')) {
+                    btn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const userName = row.querySelector('.font-medium').textContent;
+                        
+                        if (confirm(`Are you sure you want to delete user "${userName}"?`)) {
+                            row.style.opacity = '0.5';
+                            setTimeout(() => {
+                                row.remove();
+                                showToast(`User "${userName}" deleted successfully`, 'success');
+                            }, 300);
+                        }
+                    });
+                }
+            });
+            
+            // Bulk select checkbox
+            const selectAllCheckbox = document.querySelector('thead input[type="checkbox"]');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    const isChecked = this.checked;
+                    document.querySelectorAll('tbody input[type="checkbox"]').forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                    });
+                });
+            }
+        }
+        
+        // Filter users by tab
+        function filterUsersByTab(tab) {
+            const userRows = document.querySelectorAll('tbody tr');
+            
+            userRows.forEach(row => {
+                const roleBadge = row.querySelector('.role-badge');
+                const statusDiv = row.querySelector('.flex.items-center');
+                if (!roleBadge || !statusDiv) return;
+                
+                const isAdmin = roleBadge.textContent.includes('Administrator');
+                const isActive = statusDiv.textContent.includes('Active');
+                const isInactive = statusDiv.textContent.includes('Inactive');
+                
+                switch(tab) {
+                    case 'admins':
+                        row.style.display = isAdmin ? 'table-row' : 'none';
+                        break;
+                    case 'active':
+                        row.style.display = isActive ? 'table-row' : 'none';
+                        break;
+                    case 'inactive':
+                        row.style.display = isInactive ? 'table-row' : 'none';
+                        break;
+                    case 'all-users':
+                    default:
+                        row.style.display = 'table-row';
+                }
+            });
+            
+            showToast(`Showing ${tab.replace('-', ' ')}`, 'info');
+        }
+        
+        // Filter users based on search and filters
+        function filterUsers() {
+            const searchQuery = document.getElementById('search-users')?.value.toLowerCase() || '';
+            const departmentFilter = document.getElementById('filter-department')?.value;
+            const activityFilter = document.getElementById('filter-activity')?.value;
+            
+            const userRows = document.querySelectorAll('tbody tr');
+            
+            userRows.forEach(row => {
+                const name = row.querySelector('.font-medium')?.textContent.toLowerCase() || '';
+                const email = row.querySelector('.text-sm.text-gray-500')?.textContent.toLowerCase() || '';
+                const department = row.querySelector('td:nth-child(5) .text-sm')?.textContent.toLowerCase() || '';
+                const lastActive = row.querySelector('td:nth-child(6) .text-sm')?.textContent.toLowerCase() || '';
+                
+                // Check search match
+                const matchesSearch = name.includes(searchQuery) || email.includes(searchQuery);
+                
+                // Check department match
+                const matchesDepartment = !departmentFilter || department.includes(departmentFilter);
+                
+                // Check activity match (simplified)
+                const matchesActivity = !activityFilter || true; // Simplified for demo
+                
+                // Show/hide based on filters
+                row.style.display = matchesSearch && matchesDepartment && matchesActivity ? 'table-row' : 'none';
+            });
+        }
+        
+        // Show invite modal
+        function showInviteModal() {
+            document.getElementById('invite-modal').classList.remove('hidden');
+        }
+        
+        // Hide invite modal
+        function hideInviteModal() {
+            document.getElementById('invite-modal').classList.add('hidden');
+            document.getElementById('invite-form').reset();
+        }
+        
+        // Handle invite form submission
+        function handleInviteFormSubmit(event) {
+            event.preventDefault();
+            
+            const emails = document.getElementById('invite-emails').value;
+            const role = document.querySelector('input[name="invite-role"]:checked')?.value;
+            const department = document.getElementById('invite-department').value;
+            const message = document.getElementById('invite-message').value;
+            
+            if (!emails) {
+                showToast('Please enter at least one email address', 'error');
+                return;
+            }
+            
+            // Show success message
+            const emailList = emails.split(/[,\n]/).filter(email => email.trim()).length;
+            showToast(`Invitations sent to ${emailList} user(s)`, 'success');
+            
+            // Hide modal and reset form
+            hideInviteModal();
+        }
+        
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Make functions available globally
+        window.showInviteModal = showInviteModal;
+        window.hideInviteModal = hideInviteModal;
+    </script>
+</body>
+</html>

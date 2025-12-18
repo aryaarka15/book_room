@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Management | MeetSpace Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .booking-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .booking-status.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .dark .booking-status.pending {
+            background-color: #78350f;
+            color: #fde68a;
+        }
+        
+        .booking-status.approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .dark .booking-status.approved {
+            background-color: #064e3b;
+            color: #a7f3d0;
+        }
+        
+        .booking-status.rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .dark .booking-status.rejected {
+            background-color: #7f1d1d;
+            color: #fca5a5;
+        }
+        
+        .booking-status.completed {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .dark .booking-status.completed {
+            background-color: #1e3a8a;
+            color: #93c5fd;
+        }
+        
+        .filter-active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .dark .filter-active {
+            background-color: #60a5fa;
+            color: #1f2937;
+        }
+        
+        .action-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            min-width: 180px;
+        }
+        
+        .dark .action-dropdown {
+            background-color: #374151;
+            border-color: #4b5563;
+        }
+        
+        .calendar-day {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+        
+        .calendar-day.today {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .calendar-day.selected {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .calendar-day.has-booking {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .dark .calendar-day.has-booking {
+            background-color: #4b5563;
+            color: #f3f4f6;
+        }
+        
+        .time-slot-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo & Breadcrumb -->
+                <div class="flex items-center space-x-4">
+                    <a href="../index.html" class="flex items-center space-x-2">
+                        <i class="fas fa-video text-blue-600 dark:text-blue-400 text-xl"></i>
+                        <span class="text-xl font-bold text-gray-800 dark:text-white">MeetSpace</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-2 text-gray-400">
+                        <span>/</span>
+                        <a href="dashboard.html" class="hover:text-blue-600 dark:hover:text-blue-400">Admin</a>
+                        <span>/</span>
+                        <span class="text-gray-800 dark:text-gray-300">Booking Management</span>
+                    </div>
+                </div>
+                
+                <!-- Right Side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Calendar View Toggle -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">View:</span>
+                        <button id="view-list" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">List</button>
+                        <button id="view-calendar" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg text-sm">Calendar</button>
+                    </div>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="user-menu-btn" class="flex items-center space-x-3 focus:outline-none">
+                            <img src="https://ui-avatars.com/api/?name=Jane+Smith&background=0ea5e9&color=fff" 
+                                 alt="Admin" class="w-10 h-10 rounded-full">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">Booking Management</h1>
+                    <p class="text-gray-600 dark:text-gray-300">Approve, reject, and manage all meeting room bookings</p>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-800 dark:text-white">156</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Total</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">8</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Pending</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">142</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Approved</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">6</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">Rejected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters and Search -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Quick Filters -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Quick Filters</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="filter-all" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm filter-active">
+                            All Bookings
+                        </button>
+                        <button id="filter-pending" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg text-sm">
+                            <i class="fas fa-clock mr-2"></i> Pending (8)
+                        </button>
+                        <button id="filter-today" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg text-sm">
+                            <i class="fas fa-calendar-day mr-2"></i> Today (12)
+                        </button>
+                        <button id="filter-upcoming" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg text-sm">
+                            <i class="fas fa-calendar-week mr-2"></i> This Week (45)
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Date Range -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date Range</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="date" 
+                               class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none"
+                               value="2023-11-01">
+                        <input type="date" 
+                               class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none"
+                               value="2023-11-30">
+                    </div>
+                </div>
+                
+                <!-- Search -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Search</label>
+                    <div class="relative">
+                        <input type="text" 
+                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none"
+                               placeholder="User, room, or purpose...">
+                        <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Advanced Filters -->
+            <div class="mt-6 pt-6 border-t dark:border-gray-700">
+                <button id="toggle-advanced-filters" class="text-blue-600 dark:text-blue-400 text-sm font-medium">
+                    <i class="fas fa-filter mr-2"></i> Advanced Filters
+                </button>
+                
+                <div id="advanced-filters" class="mt-4 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-600 dark:text-gray-400 mb-2">Room</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none">
+                                <option value="">All Rooms</option>
+                                <option value="1">Conference Room A</option>
+                                <option value="2">Meeting Room B</option>
+                                <option value="3">Creative Space</option>
+                                <option value="4">Executive Boardroom</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-600 dark:text-gray-400 mb-2">User</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none">
+                                <option value="">All Users</option>
+                                <option value="1">John Doe</option>
+                                <option value="2">Jane Smith</option>
+                                <option value="3">Alex Johnson</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-600 dark:text-gray-400 mb-2">Duration</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white text-sm focus:outline-none">
+                                <option value="">Any Duration</option>
+                                <option value="1">Less than 1 hour</option>
+                                <option value="2">1-2 hours</option>
+                                <option value="3">2-4 hours</option>
+                                <option value="4">More than 4 hours</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex items-end">
+                            <button class="w-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-4 py-2 rounded-lg text-sm">
+                                Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bookings List -->
+        <div id="bookings-list" class="space-y-4">
+            <!-- Booking Card 1 (Pending) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center mb-2">
+                            <img src="https://ui-avatars.com/api/?name=John+Doe&background=4f46e5&color=fff" 
+                                 alt="User" class="w-10 h-10 rounded-full mr-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 dark:text-white">John Doe</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">johndoe@example.com</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="booking-status pending">
+                                <i class="fas fa-clock mr-2"></i> Pending Approval
+                            </span>
+                            <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">
+                                <i class="far fa-clock mr-1"></i> Submitted 2 hours ago
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <div class="text-lg font-semibold text-gray-800 dark:text-white">Conference Room A</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                Today, 2:00 PM - 4:00 PM (2 hours)
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button class="action-menu-btn p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="action-dropdown hidden">
+                                <div class="py-1">
+                                    <button class="w-full text-left px-4 py-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30">
+                                        <i class="fas fa-check mr-2"></i> Approve
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30">
+                                        <i class="fas fa-times mr-2"></i> Reject
+                                    </button>
+                                    <div class="border-t dark:border-gray-700 my-1"></div>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-eye mr-2"></i> View Details
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-edit mr-2"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t dark:border-gray-700">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div>
+                            <p class="text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Purpose:</strong> Team meeting to discuss Q4 planning and strategy
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <strong>Notes:</strong> Need video conferencing setup for remote team members
+                            </p>
+                        </div>
+                        <div class="mt-4 md:mt-0">
+                            <button class="approve-btn px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition duration-300 mr-2">
+                                <i class="fas fa-check mr-2"></i> Approve
+                            </button>
+                            <button class="reject-btn px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition duration-300">
+                                <i class="fas fa-times mr-2"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Booking Card 2 (Approved) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center mb-2">
+                            <img src="https://ui-avatars.com/api/?name=Alex+Johnson&background=10b981&color=fff" 
+                                 alt="User" class="w-10 h-10 rounded-full mr-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 dark:text-white">Alex Johnson</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">alexj@example.com</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="booking-status approved">
+                                <i class="fas fa-check-circle mr-2"></i> Approved
+                            </span>
+                            <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-user-check mr-1"></i> Approved by Jane Smith
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <div class="text-lg font-semibold text-gray-800 dark:text-white">Meeting Room B</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                Tomorrow, 10:00 AM - 11:30 AM (1.5 hours)
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button class="action-menu-btn p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="action-dropdown hidden">
+                                <div class="py-1">
+                                    <button class="w-full text-left px-4 py-2 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-900/30">
+                                        <i class="fas fa-clock mr-2"></i> Mark as Pending
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30">
+                                        <i class="fas fa-times mr-2"></i> Reject
+                                    </button>
+                                    <div class="border-t dark:border-gray-700 my-1"></div>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-eye mr-2"></i> View Details
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-edit mr-2"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t dark:border-gray-700">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div>
+                            <p class="text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Purpose:</strong> Client presentation for new project proposal
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <strong>Attendees:</strong> 6 people (4 internal, 2 clients)
+                            </p>
+                        </div>
+                        <div class="mt-4 md:mt-0">
+                            <button class="view-btn px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition duration-300 mr-2">
+                                <i class="fas fa-eye mr-2"></i> View Details
+                            </button>
+                            <button class="cancel-btn px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition duration-300">
+                                <i class="fas fa-trash mr-2"></i> Cancel Booking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Booking Card 3 (Rejected) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center mb-2">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+Williams&background=8b5cf6&color=fff" 
+                                 alt="User" class="w-10 h-10 rounded-full mr-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 dark:text-white">Sarah Williams</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">sarahw@example.com</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="booking-status rejected">
+                                <i class="fas fa-times-circle mr-2"></i> Rejected
+                            </span>
+                            <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-user-times mr-1"></i> Rejected by Jane Smith
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <div class="text-lg font-semibold text-gray-800 dark:text-white">Executive Boardroom</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                Nov 20, 9:00 AM - 12:00 PM (3 hours)
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button class="action-menu-btn p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="action-dropdown hidden">
+                                <div class="py-1">
+                                    <button class="w-full text-left px-4 py-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30">
+                                        <i class="fas fa-check mr-2"></i> Approve
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30">
+                                        <i class="fas fa-clock mr-2"></i> Mark as Pending
+                                    </button>
+                                    <div class="border-t dark:border-gray-700 my-1"></div>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-eye mr-2"></i> View Details
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30">
+                                        <i class="fas fa-trash mr-2"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t dark:border-gray-700">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div>
+                            <p class="text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Purpose:</strong> Training session for new team members
+                            </p>
+                            <p class="text-sm text-red-600 dark:text-red-400">
+                                <strong>Rejection Reason:</strong> Room already booked for executive meeting at same time
+                            </p>
+                        </div>
+                        <div class="mt-4 md:mt-0">
+                            <button class="approve-btn px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition duration-300 mr-2">
+                                <i class="fas fa-check mr-2"></i> Approve
+                            </button>
+                            <button class="delete-btn px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition duration-300">
+                                <i class="fas fa-trash mr-2"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Booking Card 4 (Completed) -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center mb-2">
+                            <img src="https://ui-avatars.com/api/?name=Michael+Chen&background=f59e0b&color=fff" 
+                                 alt="User" class="w-10 h-10 rounded-full mr-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 dark:text-white">Michael Chen</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">michaelc@example.com</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="booking-status completed">
+                                <i class="fas fa-check-double mr-2"></i> Completed
+                            </span>
+                            <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">
+                                <i class="far fa-calendar-check mr-1"></i> Completed yesterday
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <div class="text-lg font-semibold text-gray-800 dark:text-white">Creative Space</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                Nov 18, 1:00 PM - 3:00 PM (2 hours)
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button class="action-menu-btn p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="action-dropdown hidden">
+                                <div class="py-1">
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-eye mr-2"></i> View Details
+                                    </button>
+                                    <button class="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <i class="fas fa-redo mr-2"></i> Re-book
+                                    </button>
+                                    <div class="border-t dark:border-gray-700 my-1"></div>
+                                    <button class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30">
+                                        <i class="fas fa-trash mr-2"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t dark:border-gray-700">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div>
+                            <p class="text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Purpose:</strong> Brainstorming session for marketing campaign
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <strong>Feedback:</strong> Room was perfect for creative work, whiteboard very useful
+                            </p>
+                        </div>
+                        <div class="mt-4 md:mt-0">
+                            <button class="view-btn px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition duration-300 mr-2">
+                                <i class="fas fa-eye mr-2"></i> View Details
+                            </button>
+                            <button class="rebook-btn px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition duration-300">
+                                <i class="fas fa-redo mr-2"></i> Re-book
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Calendar View (Hidden by Default) -->
+        <div id="calendar-view" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white">November 2023</h3>
+                    <div class="flex space-x-2">
+                        <button class="p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg">Today</button>
+                        <button class="p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Calendar Grid -->
+                <div class="grid grid-cols-7 gap-2 mb-4">
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Sun</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Mon</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Tue</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Wed</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Thu</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Fri</div>
+                    <div class="text-center text-sm font-medium text-gray-500 dark:text-gray-400 py-2">Sat</div>
+                    
+                    <!-- Calendar days will be generated here -->
+                    <div class="calendar-day">29</div>
+                    <div class="calendar-day">30</div>
+                    <div class="calendar-day">31</div>
+                    <div class="calendar-day">1</div>
+                    <div class="calendar-day">2</div>
+                    <div class="calendar-day">3</div>
+                    <div class="calendar-day">4</div>
+                    
+                    <div class="calendar-day">5</div>
+                    <div class="calendar-day">6</div>
+                    <div class="calendar-day">7</div>
+                    <div class="calendar-day">8</div>
+                    <div class="calendar-day">9</div>
+                    <div class="calendar-day">10</div>
+                    <div class="calendar-day">11</div>
+                    
+                    <div class="calendar-day">12</div>
+                    <div class="calendar-day">13</div>
+                    <div class="calendar-day">14</div>
+                    <div class="calendar-day today">15</div>
+                    <div class="calendar-day has-booking">16</div>
+                    <div class="calendar-day has-booking">17</div>
+                    <div class="calendar-day has-booking">18</div>
+                    
+                    <div class="calendar-day">19</div>
+                    <div class="calendar-day has-booking">20</div>
+                    <div class="calendar-day has-booking">21</div>
+                    <div class="calendar-day">22</div>
+                    <div class="calendar-day">23</div>
+                    <div class="calendar-day">24</div>
+                    <div class="calendar-day">25</div>
+                    
+                    <div class="calendar-day">26</div>
+                    <div class="calendar-day">27</div>
+                    <div class="calendar-day has-booking">28</div>
+                    <div class="calendar-day">29</div>
+                    <div class="calendar-day">30</div>
+                    <div class="calendar-day">1</div>
+                    <div class="calendar-day">2</div>
+                </div>
+            </div>
+            
+            <!-- Day Schedule -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-6">Schedule for Today (Nov 15)</h3>
+                
+                <div class="space-y-6">
+                    <!-- Time Slot 1 -->
+                    <div class="flex">
+                        <div class="w-24 text-gray-500 dark:text-gray-400">9:00 AM</div>
+                        <div class="flex-1">
+                            <div class="bg-green-50 dark:bg-green-900/30 border-l-4 border-green-500 p-4 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800 dark:text-white">Conference Room A</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">John Doe - Team Meeting</p>
+                                    </div>
+                                    <span class="booking-status approved">Approved</span>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="time-slot-bar bg-green-500" style="width: 50%"></div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">9:00 AM - 11:00 AM</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Time Slot 2 -->
+                    <div class="flex">
+                        <div class="w-24 text-gray-500 dark:text-gray-400">2:00 PM</div>
+                        <div class="flex-1">
+                            <div class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-500 p-4 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800 dark:text-white">Meeting Room B</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Alex Johnson - Client Meeting</p>
+                                    </div>
+                                    <span class="booking-status pending">Pending</span>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="time-slot-bar bg-yellow-500" style="width: 25%"></div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">2:00 PM - 4:00 PM</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Time Slot 3 -->
+                    <div class="flex">
+                        <div class="w-24 text-gray-500 dark:text-gray-400">4:30 PM</div>
+                        <div class="flex-1">
+                            <div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800 dark:text-white">Creative Space</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Sarah Williams - Training</p>
+                                    </div>
+                                    <span class="booking-status approved">Approved</span>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="time-slot-bar bg-blue-500" style="width: 75%"></div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">4:30 PM - 5:30 PM</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="mt-8 flex justify-center">
+            <nav class="flex items-center space-x-2">
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-600 text-white">1</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">2</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">3</button>
+                <span class="px-2 text-gray-500">...</span>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">5</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3"></div>
+    
+    <!-- Scripts -->
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/app.js"></script>
+    
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize app
+            if (typeof initApp === 'function') {
+                initApp();
+            }
+            
+            // Initialize admin bookings page
+            if (typeof initAdminBookingsPage === 'function') {
+                initAdminBookingsPage();
+            }
+            
+            // Setup event listeners
+            setupBookingListeners();
+        });
+        
+        // Setup booking listeners
+        function setupBookingListeners() {
+            // View toggle
+            const viewListBtn = document.getElementById('view-list');
+            const viewCalendarBtn = document.getElementById('view-calendar');
+            const bookingsList = document.getElementById('bookings-list');
+            const calendarView = document.getElementById('calendar-view');
+            
+            if (viewListBtn && viewCalendarBtn) {
+                viewListBtn.addEventListener('click', function() {
+                    viewListBtn.classList.add('bg-blue-600', 'text-white');
+                    viewListBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                    viewCalendarBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                    viewCalendarBtn.classList.remove('bg-blue-600', 'text-white');
+                    
+                    if (bookingsList) bookingsList.classList.remove('hidden');
+                    if (calendarView) calendarView.classList.add('hidden');
+                });
+                
+                viewCalendarBtn.addEventListener('click', function() {
+                    viewCalendarBtn.classList.add('bg-blue-600', 'text-white');
+                    viewCalendarBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                    viewListBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                    viewListBtn.classList.remove('bg-blue-600', 'text-white');
+                    
+                    if (bookingsList) bookingsList.classList.add('hidden');
+                    if (calendarView) calendarView.classList.remove('hidden');
+                });
+            }
+            
+            // Filter buttons
+            const filterButtons = ['all', 'pending', 'today', 'upcoming'];
+            filterButtons.forEach(filter => {
+                const btn = document.getElementById(`filter-${filter}`);
+                if (btn) {
+                    btn.addEventListener('click', function() {
+                        // Remove active class from all filter buttons
+                        filterButtons.forEach(f => {
+                            const filterBtn = document.getElementById(`filter-${f}`);
+                            if (filterBtn) {
+                                filterBtn.classList.remove('filter-active');
+                                filterBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                            }
+                        });
+                        
+                        // Add active class to clicked button
+                        this.classList.add('filter-active');
+                        this.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-800', 'dark:text-white');
+                        
+                        // Filter bookings
+                        filterBookings(filter);
+                    });
+                }
+            });
+            
+            // Advanced filters toggle
+            const toggleFiltersBtn = document.getElementById('toggle-advanced-filters');
+            const advancedFilters = document.getElementById('advanced-filters');
+            
+            if (toggleFiltersBtn && advancedFilters) {
+                toggleFiltersBtn.addEventListener('click', function() {
+                    advancedFilters.classList.toggle('hidden');
+                    this.innerHTML = advancedFilters.classList.contains('hidden')
+                        ? '<i class="fas fa-filter mr-2"></i> Advanced Filters'
+                        : '<i class="fas fa-times mr-2"></i> Close Filters';
+                });
+            }
+            
+            // Action menu buttons
+            document.querySelectorAll('.action-menu-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const dropdown = this.nextElementSibling;
+                    dropdown.classList.toggle('hidden');
+                });
+            });
+            
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.action-dropdown').forEach(dropdown => {
+                    dropdown.classList.add('hidden');
+                });
+            });
+            
+            // Approve/Reject buttons
+            document.querySelectorAll('.approve-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const bookingCard = this.closest('.bg-white, .dark\\:bg-gray-800');
+                    if (bookingCard) {
+                        showToast('Booking approved successfully!', 'success');
+                        // Update UI
+                        const statusSpan = bookingCard.querySelector('.booking-status');
+                        if (statusSpan) {
+                            statusSpan.className = 'booking-status approved';
+                            statusSpan.innerHTML = '<i class="fas fa-check-circle mr-2"></i> Approved';
+                        }
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.reject-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const bookingCard = this.closest('.bg-white, .dark\\:bg-gray-800');
+                    if (bookingCard) {
+                        showToast('Booking rejected successfully!', 'success');
+                        // Update UI
+                        const statusSpan = bookingCard.querySelector('.booking-status');
+                        if (statusSpan) {
+                            statusSpan.className = 'booking-status rejected';
+                            statusSpan.innerHTML = '<i class="fas fa-times-circle mr-2"></i> Rejected';
+                        }
+                    }
+                });
+            });
+            
+            // Delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to delete this booking?')) {
+                        const bookingCard = this.closest('.bg-white, .dark\\:bg-gray-800');
+                        if (bookingCard) {
+                            bookingCard.style.opacity = '0.5';
+                            setTimeout(() => {
+                                bookingCard.remove();
+                                showToast('Booking deleted successfully!', 'success');
+                            }, 300);
+                        }
+                    }
+                });
+            });
+            
+            // Calendar day clicks
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.addEventListener('click', function() {
+                    document.querySelectorAll('.calendar-day').forEach(d => {
+                        d.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // In a real app, this would load bookings for the selected day
+                    showToast(`Loading bookings for selected date`, 'info');
+                });
+            });
+        }
+        
+        // Filter bookings
+        function filterBookings(filter) {
+            const bookingCards = document.querySelectorAll('#bookings-list > div');
+            
+            bookingCards.forEach(card => {
+                const statusSpan = card.querySelector('.booking-status');
+                if (!statusSpan) return;
+                
+                const status = statusSpan.textContent.toLowerCase();
+                
+                switch(filter) {
+                    case 'pending':
+                        card.style.display = status.includes('pending') ? 'block' : 'none';
+                        break;
+                    case 'today':
+                        // This would check date in real app
+                        card.style.display = 'block'; // Simplified
+                        break;
+                    case 'upcoming':
+                        card.style.display = 'block'; // Simplified
+                        break;
+                    case 'all':
+                    default:
+                        card.style.display = 'block';
+                }
+            });
+            
+            showToast(`Showing ${filter} bookings`, 'info');
+        }
+    </script>
+</body>
+</html>

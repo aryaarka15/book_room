@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun | Room Booking System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 10px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 5%;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+        
+        .logo span {
+            color: var(--danger-color);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 5%;
+        }
+        
+        .register-container {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Left Side - Illustration/Info */
+        .register-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .register-left h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .register-left p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .features-list {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+        
+        .features-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .features-list i {
+            background-color: rgba(255, 255, 255, 0.2);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .testimonial {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+        }
+        
+        .testimonial p {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .testimonial-author img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        /* Right Side - Form */
+        .register-right {
+            flex: 1;
+            padding: 50px 40px;
+        }
+        
+        .register-header {
+            margin-bottom: 30px;
+        }
+        
+        .register-header h2 {
+            font-size: 2rem;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        
+        .register-header p {
+            color: var(--gray-color);
+        }
+        
+        .register-header a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .register-header a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Form Styles */
+        .register-form {
+            width: 100%;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-label.required::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: var(--danger-color);
+        }
+        
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .password-toggle {
+            position: relative;
+        }
+        
+        .password-toggle .form-control {
+            padding-right: 45px;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-color);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .form-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .form-check-input {
+            margin-top: 4px;
+        }
+        
+        .form-check-label {
+            font-size: 0.95rem;
+            color: var(--gray-color);
+        }
+        
+        .form-check-label a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .form-check-label a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-google {
+            background-color: white;
+            color: var(--dark-color);
+            border: 1px solid var(--light-gray);
+            margin-top: 15px;
+        }
+        
+        .btn-google:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+            color: var(--gray-color);
+        }
+        
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: var(--light-gray);
+            z-index: 1;
+        }
+        
+        .divider span {
+            background-color: white;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            background-color: white;
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Success Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            padding: 40px 30px;
+        }
+        
+        .modal-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+        }
+        
+        .modal-message {
+            color: var(--gray-color);
+            margin-bottom: 25px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-modal {
+            width: auto;
+            padding: 10px 25px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .register-container {
+                flex-direction: column;
+                max-width: 600px;
+            }
+            
+            .register-left {
+                padding: 30px;
+            }
+            
+            .register-right {
+                padding: 30px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            
+            .register-left h2 {
+                font-size: 1.8rem;
+            }
+            
+            .register-header h2 {
+                font-size: 1.6rem;
+            }
+            
+            .features-list li {
+                font-size: 0.95rem;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .register-container {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Password Strength */
+        .password-strength {
+            margin-top: 5px;
+            height: 5px;
+            border-radius: 3px;
+            background-color: var(--light-gray);
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        
+        .password-strength-text {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .strength-weak {
+            background-color: var(--danger-color);
+            width: 25%;
+        }
+        
+        .strength-fair {
+            background-color: var(--warning-color);
+            width: 50%;
+        }
+        
+        .strength-good {
+            background-color: #ffc107;
+            width: 75%;
+        }
+        
+        .strength-strong {
+            background-color: var(--success-color);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-door-closed" style="color: var(--primary-color); font-size: 1.8rem;"></i>
+            <h1>Room<span>Booking</span></h1>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="register-container">
+            <!-- Left Side - Info -->
+            <div class="register-left">
+                <h2>Bergabunglah dengan RoomBooking</h2>
+                <p>Daftarkan akun Anda sekarang dan nikmati kemudahan dalam memesan ruangan untuk kebutuhan meeting, acara, atau pelatihan.</p>
+                
+                <ul class="features-list">
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Pemesanan ruangan 24/7</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Notifikasi real-time</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Manajemen pemesanan mudah</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Akses ke semua ruangan premium</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Prioritas dalam pemesanan</span>
+                    </li>
+                </ul>
+                
+                <div class="testimonial">
+                    <p>"RoomBooking sangat memudahkan tim kami dalam mengatur jadwal meeting. Antarmukanya intuitif dan fiturnya lengkap!"</p>
+                    <div class="testimonial-author">
+                        <img src="https://ui-avatars.com/api/?name=Sari+Wati&background=4cc9f0&color=fff" alt="Sari Wati">
+                        <div>
+                            <strong>Sari Wati</strong>
+                            <div>Manajer Marketing, TechCorp</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Form -->
+            <div class="register-right">
+                <div class="register-header">
+                    <h2>Buat Akun Baru</h2>
+                    <p>Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+                </div>
+                
+                <form class="register-form" id="registerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first-name" class="form-label required">Nama Depan</label>
+                            <input type="text" id="first-name" class="form-control" placeholder="Masukkan nama depan">
+                            <div class="error-message" id="first-name-error">Nama depan harus diisi</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="last-name" class="form-label">Nama Belakang</label>
+                            <input type="text" id="last-name" class="form-control" placeholder="Masukkan nama belakang">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label required">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="contoh@email.com">
+                        <div class="error-message" id="email-error">Email tidak valid</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone" class="form-label required">Nomor Telepon</label>
+                        <input type="tel" id="phone" class="form-control" placeholder="08xxxxxxxxxx">
+                        <div class="error-message" id="phone-error">Nomor telepon tidak valid</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company" class="form-label">Perusahaan/Institusi</label>
+                        <input type="text" id="company" class="form-control" placeholder="Nama perusahaan/institusi (opsional)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="position" class="form-label">Jabatan</label>
+                        <input type="text" id="position" class="form-control" placeholder="Jabatan di perusahaan (opsional)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label required">Kata Sandi</label>
+                        <div class="password-toggle">
+                            <input type="password" id="password" class="form-control" placeholder="Minimal 8 karakter">
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                        </div>
+                        <div class="password-strength-text" id="passwordStrengthText"></div>
+                        <div class="error-message" id="password-error">Kata sandi minimal 8 karakter</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm-password" class="form-label required">Konfirmasi Kata Sandi</label>
+                        <div class="password-toggle">
+                            <input type="password" id="confirm-password" class="form-control" placeholder="Ketik ulang kata sandi">
+                            <button type="button" class="toggle-password" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message" id="confirm-password-error">Kata sandi tidak cocok</div>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input type="checkbox" id="terms" class="form-check-input">
+                        <label for="terms" class="form-check-label">
+                            Saya setuju dengan <a href="#">Syarat & Ketentuan</a> dan <a href="#">Kebijakan Privasi</a> RoomBooking
+                        </label>
+                    </div>
+                    
+                    <div class="error-message" id="terms-error">Anda harus menyetujui syarat & ketentuan</div>
+                    
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        <i class="fas fa-user-plus"></i> Daftar Sekarang
+                    </button>
+                    
+                    <div class="divider">
+                        <span>Atau daftar dengan</span>
+                    </div>
+                    
+                    <button type="button" class="btn btn-google" id="google-btn">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2023 RoomBooking System. Hak Cipta Dilindungi. <a href="#">Kebijakan Privasi</a> | <a href="#">Syarat Layanan</a></p>
+    </footer>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="modal-title">Pendaftaran Berhasil!</h3>
+            <p class="modal-message">Akun Anda telah berhasil dibuat. Silakan periksa email Anda untuk verifikasi akun sebelum masuk.</p>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-modal" id="go-to-login-btn">Masuk Sekarang</button>
+                <button class="btn btn-modal" id="close-modal-btn">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const registerForm = document.getElementById('registerForm');
+        const togglePassword = document.getElementById('togglePassword');
+        const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm-password');
+        const passwordStrengthBar = document.getElementById('passwordStrengthBar');
+        const passwordStrengthText = document.getElementById('passwordStrengthText');
+        const successModal = document.getElementById('success-modal');
+        const goToLoginBtn = document.getElementById('go-to-login-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const googleBtn = document.getElementById('google-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        // Error elements
+        const errorElements = {
+            firstName: document.getElementById('first-name-error'),
+            email: document.getElementById('email-error'),
+            phone: document.getElementById('phone-error'),
+            password: document.getElementById('password-error'),
+            confirmPassword: document.getElementById('confirm-password-error'),
+            terms: document.getElementById('terms-error')
+        };
+        
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('fa-eye');
+            this.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+        
+        toggleConfirmPassword.addEventListener('click', function() {
+            const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmPasswordInput.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('fa-eye');
+            this.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+        
+        // Check password strength
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            let strengthText = '';
+            let strengthClass = '';
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            switch(strength) {
+                case 0:
+                case 1:
+                    strengthText = 'Sangat Lemah';
+                    strengthClass = 'strength-weak';
+                    break;
+                case 2:
+                    strengthText = 'Lemah';
+                    strengthClass = 'strength-fair';
+                    break;
+                case 3:
+                    strengthText = 'Cukup';
+                    strengthClass = 'strength-good';
+                    break;
+                case 4:
+                    strengthText = 'Kuat';
+                    strengthClass = 'strength-strong';
+                    break;
+                case 5:
+                    strengthText = 'Sangat Kuat';
+                    strengthClass = 'strength-strong';
+                    break;
+            }
+            
+            passwordStrengthBar.className = `password-strength-bar ${strengthClass}`;
+            passwordStrengthText.textContent = strengthText;
+            passwordStrengthText.style.color = getStrengthColor(strength);
+        });
+        
+        function getStrengthColor(strength) {
+            switch(strength) {
+                case 0:
+                case 1:
+                    return '#f72585'; // danger
+                case 2:
+                    return '#f8961e'; // warning
+                case 3:
+                    return '#ffc107'; // yellow
+                case 4:
+                case 5:
+                    return '#4cc9f0'; // success
+                default:
+                    return '#6c757d'; // gray
+            }
+        }
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Reset errors
+            Object.values(errorElements).forEach(error => {
+                error.classList.remove('show');
+                error.previousElementSibling?.classList?.remove('error');
+            });
+            
+            // Validate first name
+            const firstName = document.getElementById('first-name').value.trim();
+            if (!firstName) {
+                errorElements.firstName.classList.add('show');
+                document.getElementById('first-name').classList.add('error');
+                isValid = false;
+            }
+            
+            // Validate email
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                errorElements.email.classList.add('show');
+                document.getElementById('email').classList.add('error');
+                isValid = false;
+            }
+            
+            // Validate phone
+            const phone = document.getElementById('phone').value.trim();
+            const phoneRegex = /^[0-9]{10,13}$/;
+            if (!phoneRegex.test(phone)) {
+                errorElements.phone.classList.add('show');
+                document.getElementById('phone').classList.add('error');
+                isValid = false;
+            }
+            
+            // Validate password
+            const password = passwordInput.value;
+            if (password.length < 8) {
+                errorElements.password.classList.add('show');
+                passwordInput.classList.add('error');
+                isValid = false;
+            }
+            
+            // Validate confirm password
+            const confirmPassword = confirmPasswordInput.value;
+            if (password !== confirmPassword) {
+                errorElements.confirmPassword.classList.add('show');
+                confirmPasswordInput.classList.add('error');
+                isValid = false;
+            }
+            
+            // Validate terms
+            const termsChecked = document.getElementById('terms').checked;
+            if (!termsChecked) {
+                errorElements.terms.classList.add('show');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Form submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                // Show loading state
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mendaftarkan...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Show success modal
+                    successModal.classList.add('active');
+                    
+                    // Reset button
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // In a real app, you would submit the form to a server here
+                    console.log('Form data:', {
+                        firstName: document.getElementById('first-name').value,
+                        lastName: document.getElementById('last-name').value,
+                        email: document.getElementById('email').value,
+                        phone: document.getElementById('phone').value,
+                        company: document.getElementById('company').value,
+                        position: document.getElementById('position').value,
+                        password: '***' // Don't log actual password
+                    });
+                }, 1500);
+            }
+        });
+        
+        // Google sign up
+        googleBtn.addEventListener('click', function() {
+            // In a real app, this would trigger Google OAuth
+            alert('Fitur pendaftaran dengan Google akan diarahkan ke halaman autentikasi Google.');
+        });
+        
+        // Success modal buttons
+        goToLoginBtn.addEventListener('click', function() {
+            window.location.href = 'login.html';
+        });
+        
+        closeModalBtn.addEventListener('click', function() {
+            successModal.classList.remove('active');
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === successModal) {
+                successModal.classList.remove('active');
+            }
+        });
+        
+        // Real-time validation for fields
+        const fieldsToValidate = ['first-name', 'email', 'phone', 'password'];
+        
+        fieldsToValidate.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('blur', function() {
+                    // Simple validation on blur
+                    if (this.value.trim() && this.id === 'email') {
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(this.value)) {
+                            errorElements.email.classList.add('show');
+                            this.classList.add('error');
+                        } else {
+                            errorElements.email.classList.remove('show');
+                            this.classList.remove('error');
+                        }
+                    }
+                    
+                    if (this.value.trim() && this.id === 'phone') {
+                        const phoneRegex = /^[0-9]{10,13}$/;
+                        if (!phoneRegex.test(this.value)) {
+                            errorElements.phone.classList.add('show');
+                            this.classList.add('error');
+                        } else {
+                            errorElements.phone.classList.remove('show');
+                            this.classList.remove('error');
+                        }
+                    }
+                    
+                    if (this.id === 'password' && this.value.length < 8 && this.value.length > 0) {
+                        errorElements.password.classList.add('show');
+                        this.classList.add('error');
+                    } else if (this.id === 'password') {
+                        errorElements.password.classList.remove('show');
+                        this.classList.remove('error');
+                    }
+                });
+            }
+        });
+        
+        // Confirm password validation
+        confirmPasswordInput.addEventListener('input', function() {
+            const password = passwordInput.value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                errorElements.confirmPassword.classList.add('show');
+                this.classList.add('error');
+            } else {
+                errorElements.confirmPassword.classList.remove('show');
+                this.classList.remove('error');
+            }
+        });
+        
+        // Terms checkbox validation
+        document.getElementById('terms').addEventListener('change', function() {
+            if (this.checked) {
+                errorElements.terms.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
